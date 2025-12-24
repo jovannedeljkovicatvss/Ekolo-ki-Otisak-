@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekološki Otisak | Kalkulator uticaja na životnu sredinu</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-dark: #1b5e20;
+            --secondary: #ff9800;
+            --secondary-light: #ffb74d;
+            --secondary-dark: #f57c00;
+            --accent: #2196f3;
+            --light: #f8f9fa;
+            --dark: #212121;
+            --gray: #757575;
+            --gray-light: #e0e0e0;
+            --error: #d32f2f;
+            --success: #388e3c;
+            --border-radius: 12px;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #f5f5f5;
+        }
+        
+        h1, h2, h3 {
+            line-height: 1.2;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+        }
+        
+        h2 {
+            font-size: 2rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+        }
+        
+        p {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+        
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--secondary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        /* Header/Hero Section */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: var(--spacing-xl) 0;
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            max-width: 600px;
+            z-index: 2;
+            position: relative;
+        }
+        
+        .hero-content h1 {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.9;
+        }
+        
+        .hero-pattern {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%234caf50" opacity="0.1" d="M50,0 C77.614,0 100,22.386 100,50 C100,77.614 77.614,100 50,100 C22.386,100 0,77.614 0,50 C0,22.386 22.386,0 50,0 Z M50,80 C66.568,80 80,66.568 80,50 C80,33.432 66.568,20 50,20 C33.432,20 20,33.432 20,50 C20,66.568 33.432,80 50,80 Z M50,60 C55.523,60 60,55.523 60,50 C60,44.477 55.523,40 50,40 C44.477,40 40,44.477 40,50 C40,55.523 44.477,60 50,60 Z"/></svg>');
+            background-size: 200px;
+            z-index: 1;
+        }
+        
+        /* Main Content */
+        main {
+            padding: var(--spacing-xl) 0;
+        }
+        
+        .section {
+            margin-bottom: var(--spacing-xl);
+            padding: var(--spacing-lg);
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .form-group h3 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--gray-light);
+            padding-bottom: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .input-group {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        
+        .radio-option {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+        
+        .radio-option label {
+            display: block;
+            padding: 1rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .radio-option input[type="radio"]:checked + label {
+            border-color: var(--primary);
+            background-color: rgba(46, 125, 50, 0.1);
+            font-weight: 600;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+        
+        .error-message {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+        
+        /* Results Section */
+        .results-container {
+            display: none;
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 2px solid var(--gray-light);
+        }
+        
+        .results-container.visible {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .total-result {
+            text-align: center;
+            padding: var(--spacing-lg);
+            background-color: rgba(46, 125, 50, 0.1);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .total-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: var(--spacing-md) 0;
+        }
+        
+        .impact-level {
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        .level-low {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--primary);
+        }
+        
+        .level-medium {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: var(--secondary-dark);
+        }
+        
+        .level-high {
+            background-color: rgba(211, 47, 47, 0.2);
+            color: var(--error);
+        }
+        
+        .category-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .category-card {
+            padding: var(--spacing-md);
+            border-radius: var(--border-radius);
+            background-color: #f9f9f9;
+            transition: var(--transition);
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .category-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--dark);
+        }
+        
+        .category-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            max-width: 500px;
+            margin: var(--spacing-lg) auto;
+            height: 300px;
+        }
+        
+        /* Recommendations */
+        .recommendations {
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 2px solid var(--gray-light);
+        }
+        
+        .recommendations h3 {
+            color: var(--secondary-dark);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .recommendation-list {
+            list-style-type: none;
+        }
+        
+        .recommendation-list li {
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            background-color: rgba(33, 150, 243, 0.1);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: var(--spacing-lg) 0;
+            text-align: center;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.7rem;
+            }
+            
+            .hero-content {
+                max-width: 100%;
+            }
+            
+            .hero-pattern {
+                width: 100%;
+                opacity: 0.3;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .total-value {
+                font-size: 2.5rem;
+            }
+            
+            .category-results {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .section {
+                padding: var(--spacing-md);
+            }
+            
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .total-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header/Hero Section -->
+    <header id="header">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Ekološki Otisak</h1>
+                <p>Izračunajte svoj uticaj na planetu i saznajte kako možete doprineti održivom razvoju. Naš kalkulator će vam pomoći da analizirate vaše navike u transportu, potrošnji energije i ishrani.</p>
+                <a href="#calculator" class="btn btn-primary" id="calculate-btn">Izračunaj otisak</a>
+            </div>
+            <div class="hero-pattern"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <!-- Calculator Form -->
+            <section class="section" id="calculator">
+                <h2>Izračunajte svoj ekološki otisak</h2>
+                <p>Popunite formu ispod sa podacima o vašim svakodnevnim navikama. Na osnovu unetih podataka, izračunaćemo procenu vašeg uticaja na životnu sredinu.</p>
+                
+                <form id="footprint-form">
+                    <!-- Transport Section -->
+                    <div class="form-group">
+                        <h3>Transport</h3>
+                        
+                        <div class="input-group">
+                            <label>Glavni način prevoza</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" id="car" name="transport" value="car" checked>
+                                    <label for="car">Automobil</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="bus" name="transport" value="bus">
+                                    <label for="bus">Autobus</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="train" name="transport" value="train">
+                                    <label for="train">Voz</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="plane" name="transport" value="plane">
+                                    <label for="plane">Avion</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="bike" name="transport" value="bike">
+                                    <label for="bike">Bicikl</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="kilometers">Prosečno pređeni kilometri mesečno</label>
+                            <input type="number" id="kilometers" min="0" value="300" required>
+                            <div class="error-message" id="kilometers-error">Unesite validan broj kilometara (veći od 0).</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Energy Section -->
+                    <div class="form-group">
+                        <h3>Energija</h3>
+                        
+                        <div class="input-group">
+                            <label for="electricity">Mesečna potrošnja električne energije (kWh)</label>
+                            <input type="number" id="electricity" min="0" value="250" required>
+                            <div class="error-message" id="electricity-error">Unesite validnu potrošnju električne energije (veću od 0).</div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="heating">Tip grejanja</label>
+                            <select id="heating" required>
+                                <option value="gas">Gas</option>
+                                <option value="electric" selected>Električno</option>
+                                <option value="district">Daljinsko</option>
+                                <option value="wood">Drva/pelet</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Diet Section -->
+                    <div class="form-group">
+                        <h3>Ishrana</h3>
+                        
+                        <div class="input-group">
+                            <label for="diet">Tip ishrane</label>
+                            <select id="diet" required>
+                                <option value="meat">Mesna</option>
+                                <option value="mixed" selected>Mešana</option>
+                                <option value="vegetarian">Vegetarijanska</option>
+                                <option value="vegan">Veganska</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="meals">Broj obroka sa mesom nedeljno (ako je mesna ili mešana ishrana)</label>
+                            <input type="number" id="meals" min="0" max="21" value="7">
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Izračunaj otisak</button>
+                        <button type="button" id="reset-btn" class="btn btn-outline">Resetuj formu</button>
+                    </div>
+                </form>
+                
+                <!-- Results Section -->
+                <div class="results-container" id="results">
+                    <div class="total-result">
+                        <h3>Vaš ukupni ekološki otisak</h3>
+                        <div class="total-value" id="total-result">0 kg CO₂</div>
+                        <div class="impact-level" id="impact-level">-</div>
+                        <p>mesečno</p>
+                    </div>
+                    
+                    <div class="category-results">
+                        <div class="category-card">
+                            <div class="category-title">Transport</div>
+                            <div class="category-value" id="transport-result">0 kg</div>
+                            <p>CO₂ ekvivalenta</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-title">Energija</div>
+                            <div class="category-value" id="energy-result">0 kg</div>
+                            <p>CO₂ ekvivalenta</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-title">Ishrana</div>
+                            <div class="category-value" id="diet-result">0 kg</div>
+                            <p>CO₂ ekvivalenta</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart Container -->
+                    <h3>Raspodela otiska po kategorijama</h3>
+                    <div class="chart-container">
+                        <canvas id="footprint-chart"></canvas>
+                    </div>
+                    
+                    <!-- Recommendations -->
+                    <div class="recommendations">
+                        <h3>Preporuke za smanjenje otiska</h3>
+                        <ul class="recommendation-list" id="recommendations-list">
+                            <li>Popunite formu i izračunajte svoj otisak da biste videli personalizovane preporuke.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Ekološki Otisak - Aplikacija za procenu uticaja na životnu sredinu</p>
+            <p>© 2025 Školski projekat - Održivi razvoj</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const calculateBtn = document.getElementById('calculate-btn');
+        const form = document.getElementById('footprint-form');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultsContainer = document.getElementById('results');
+        const totalResult = document.getElementById('total-result');
+        const impactLevel = document.getElementById('impact-level');
+        const transportResult = document.getElementById('transport-result');
+        const energyResult = document.getElementById('energy-result');
+        const dietResult = document.getElementById('diet-result');
+        const recommendationsList = document.getElementById('recommendations-list');
+        
+        // Form input elements
+        const kilometersInput = document.getElementById('kilometers');
+        const electricityInput = document.getElementById('electricity');
+        
+        // Error message elements
+        const kilometersError = document.getElementById('kilometers-error');
+        const electricityError = document.getElementById('electricity-error');
+        
+        // Chart variables
+        let footprintChart = null;
+        
+        // Smooth scroll to calculator
+        calculateBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('calculator').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        });
+        
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Validate kilometers
+            if (!kilometersInput.value || parseFloat(kilometersInput.value) <= 0) {
+                kilometersError.style.display = 'block';
+                kilometersInput.style.borderColor = 'var(--error)';
+                isValid = false;
+            } else {
+                kilometersError.style.display = 'none';
+                kilometersInput.style.borderColor = 'var(--gray-light)';
+            }
+            
+            // Validate electricity
+            if (!electricityInput.value || parseFloat(electricityInput.value) <= 0) {
+                electricityError.style.display = 'block';
+                electricityInput.style.borderColor = 'var(--error)';
+                isValid = false;
+            } else {
+                electricityError.style.display = 'none';
+                electricityInput.style.borderColor = 'var(--gray-light)';
+            }
+            
+            return isValid;
+        }
+        
+        // Reset form
+        resetBtn.addEventListener('click', function() {
+            form.reset();
+            resultsContainer.classList.remove('visible');
+            
+            // Reset error messages
+            kilometersError.style.display = 'none';
+            electricityError.style.display = 'none';
+            kilometersInput.style.borderColor = 'var(--gray-light)';
+            electricityInput.style.borderColor = 'var(--gray-light)';
+            
+            // Reset chart if exists
+            if (footprintChart) {
+                footprintChart.destroy();
+                footprintChart = null;
+            }
+        });
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Get form values
+            const transportType = document.querySelector('input[name="transport"]:checked').value;
+            const kilometers = parseFloat(kilometersInput.value);
+            const electricity = parseFloat(electricityInput.value);
+            const heatingType = document.getElementById('heating').value;
+            const dietType = document.getElementById('diet').value;
+            const meatMeals = parseInt(document.getElementById('meals').value) || 0;
+            
+            // Calculate emissions
+            const transportEmissions = calculateTransportEmissions(transportType, kilometers);
+            const energyEmissions = calculateEnergyEmissions(electricity, heatingType);
+            const dietEmissions = calculateDietEmissions(dietType, meatMeals);
+            
+            // Calculate total
+            const totalEmissions = transportEmissions + energyEmissions + dietEmissions;
+            
+            // Display results
+            displayResults(totalEmissions, transportEmissions, energyEmissions, dietEmissions);
+            
+            // Show results section with animation
+            resultsContainer.classList.add('visible');
+            
+            // Scroll to results
+            setTimeout(() => {
+                resultsContainer.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 300);
+        });
+        
+        // Calculate transport emissions
+        function calculateTransportEmissions(type, kilometers) {
+            // Emissions in kg CO₂ per km
+            const emissionFactors = {
+                'car': 0.12,    // Average car
+                'bus': 0.03,    // Bus per passenger
+                'train': 0.02,  // Train per passenger
+                'plane': 0.18,  // Plane per passenger
+                'bike': 0       // Bicycle
+            };
+            
+            return kilometers * emissionFactors[type];
+        }
+        
+        // Calculate energy emissions
+        function calculateEnergyEmissions(electricity, heatingType) {
+            // Electricity emissions factor (kg CO₂ per kWh)
+            const electricityFactor = 0.4;
+            
+            // Heating emissions factors
+            const heatingFactors = {
+                'gas': 150,          // kg CO₂ per month (average)
+                'electric': 100,     // kg CO₂ per month (average)
+                'district': 120,     // kg CO₂ per month (average)
+                'wood': 50           // kg CO₂ per month (average, but with other pollutants)
+            };
+            
+            const electricityEmissions = electricity * electricityFactor;
+            const heatingEmissions = heatingFactors[heatingType] || 100;
+            
+            return electricityEmissions + heatingEmissions;
+        }
+        
+        // Calculate diet emissions
+        function calculateDietEmissions(dietType, meatMeals) {
+            // Base emissions per month for different diets (kg CO₂)
+            const baseEmissions = {
+                'meat': 300,
+                'mixed': 200,
+                'vegetarian': 100,
+                'vegan': 50
+            };
+            
+            let emissions = baseEmissions[dietType] || 200;
+            
+            // Adjust for meat meals if specified
+            if (dietType === 'meat' || dietType === 'mixed') {
+                const mealsFactor = meatMeals * 5; // Each meat meal adds ~5 kg CO₂ per month
+                emissions = Math.max(emissions, mealsFactor);
+            }
+            
+            return emissions;
+        }
+        
+        // Display results
+        function displayResults(total, transport, energy, diet) {
+            // Update total result
+            totalResult.textContent = `${total.toFixed(1)} kg CO₂`;
+            
+            // Update category results
+            transportResult.textContent = `${transport.toFixed(1)} kg`;
+            energyResult.textContent = `${energy.toFixed(1)} kg`;
+            dietResult.textContent = `${diet.toFixed(1)} kg`;
+            
+            // Determine impact level
+            let levelText, levelClass;
+            if (total < 300) {
+                levelText = "Nizak otisak";
+                levelClass = "level-low";
+            } else if (total < 600) {
+                levelText = "Srednji otisak";
+                levelClass = "level-medium";
+            } else {
+                levelText = "Visok otisak";
+                levelClass = "level-high";
+            }
+            
+            impactLevel.textContent = levelText;
+            impactLevel.className = `impact-level ${levelClass}`;
+            
+            // Update chart
+            updateChart(transport, energy, diet);
+            
+            // Generate recommendations
+            generateRecommendations(transport, energy, diet);
+        }
+        
+        // Update chart
+        function updateChart(transport, energy, diet) {
+            const ctx = document.getElementById('footprint-chart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (footprintChart) {
+                footprintChart.destroy();
+            }
+            
+            // Create new chart
+            footprintChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Transport', 'Energija', 'Ishrana'],
+                    datasets: [{
+                        data: [transport, energy, diet],
+                        backgroundColor: [
+                            'rgba(46, 125, 50, 0.8)',
+                            'rgba(255, 152, 0, 0.8)',
+                            'rgba(33, 150, 243, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(46, 125, 50, 1)',
+                            'rgba(255, 152, 0, 1)',
+                            'rgba(33, 150, 243, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const percentage = Math.round((value / (transport + energy + diet)) * 100);
+                                    return `${label}: ${value.toFixed(1)} kg (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Generate recommendations based on highest impact category
+        function generateRecommendations(transport, energy, diet) {
+            // Clear existing recommendations
+            recommendationsList.innerHTML = '';
+            
+            // Determine which category has the highest impact
+            const maxCategory = Math.max(transport, energy, diet);
+            let recommendations = [];
+            
+            if (maxCategory === transport) {
+                recommendations = [
+                    "Koristite javni prevoz umesto automobila kad god je to moguće.",
+                    "Razmislite o carpooling-u (deljenje vožnje) sa kolegama na posao.",
+                    "Za kraće udaljenosti, koristite bicikl ili hodajte."
+                ];
+            } else if (maxCategory === energy) {
+                recommendations = [
+                    "Uštedite energiju tako što ćete gasiti svetla i električne uređaje kada ih ne koristite.",
+                    "Zamenite obične sijalice LED sijalicama koje troše manje energije.",
+                    "Smanjite temperaturu grejanja za 1°C - to može smanjiti potrošnju energije za 5-10%."
+                ];
+            } else {
+                recommendations = [
+                    "Smanjite unos crvenog mesa - pokušajte da imate bar jedan dan bez mesa u nedelji.",
+                    "Kupujte lokalno i sezonsko voće i povrće kako biste smanjili transportnu emisiju.",
+                    "Smanjite otpad hrane planiranjem obroka i pravilnim čuvanjem namirnica."
+                ];
+            }
+            
+            // Add general recommendations
+            recommendations.push(
+                "Reciklirajte otpad i koristite proizvode od recikliranih materijala.",
+                "Štedite vodu - koristite tuš umesto kade i popravite cureće slavine.",
+                "Sadite drveće ili podržite organizacije koje se bave pošumljavanjem."
+            );
+            
+            // Display recommendations
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recommendationsList.appendChild(li);
+            });
+        }
+        
+        // Intersection Observer for section animations
+        const sections = document.querySelectorAll('.section');
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+        
+        // Initialize form with default values and calculate on load
+        window.addEventListener('load', function() {
+            // Trigger form submission to show initial results
+            setTimeout(() => {
+                if (validateForm()) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
